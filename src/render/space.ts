@@ -515,13 +515,21 @@ function createWind(shared: Record<string, THREE.IUniform>, STRIP: string) {
   function breeze(i: number, speed: number, anywhere: boolean) {
     const r = Math.sqrt(Math.random()) * 5
     const t = Math.random() * Math.PI * 2
-    p[i * 3] = anywhere ? X0 + Math.random() * 6 : X0 - Math.random() * speed * 0.4
+    p[i * 3] = anywhere ? X0 + Math.random() * 20 : X0 - Math.random() * speed * 0.4
     p[i * 3 + 1] = Math.sin(t) * r
     p[i * 3 + 2] = Math.cos(t) * r
     v[i * 3] = speed * (0.8 + 0.4 * seed[i])
     v[i * 3 + 1] = v[i * 3 + 2] = 0
     kind[i] = 1
     a[i] = 0
+    // Au départ, le vent occupe déjà tout le trajet : pas de vagues ni de vide côté Soleil.
+    if (anywhere && p[i * 3] > -3) {
+      const k = 3.4 / Math.max(r, 0.2)
+      if (k > 1) {
+        p[i * 3 + 1] *= k
+        p[i * 3 + 2] *= k
+      }
+    }
   }
   for (let i = 0; i < SPACE.windCount; i++) breeze(i, SPACE.windSpeed, true)
 
